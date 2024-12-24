@@ -156,8 +156,24 @@
 </style>
 
 {#if isOpen}
-    <div class="modal-backdrop" on:click={closeModal}>
-        <div class="modal-content" on:click|stopPropagation>
+    <div role="button"
+    tabindex="0"
+    on:keydown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        const target = e.target as HTMLElement;
+        target?.click();
+      }}
+    aria-label="modal-close" class="modal-backdrop" on:click={closeModal}>
+        <div role="button"
+        tabindex="0"
+        on:keydown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            const target = e.target as HTMLElement;
+            target?.click();
+          }}
+        aria-label="modal-stop" class="modal-content" on:click|stopPropagation>
             <button class="close-button" on:click={closeModal}>&times;</button>
             <h1 class="text-3xl font-bold mb-6 text-center">LEADERBOARD</h1>
 

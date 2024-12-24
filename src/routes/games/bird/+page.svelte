@@ -268,12 +268,12 @@ ctx.fillText('FLAP TO FLY [Space] or [Click]', canvas.width / 2, canvas.height /
             width={400} 
             height={400} 
             class="w-[400px] h-[400px] border border-gray-300 bg-white cursor-pointer flex justify-center"
-        />
+        ></canvas>
         <div 
             id="pipe-container" 
             bind:this={pipeContainer} 
             class="absolute inset-0 pointer-events-none overflow-hidden w-[400px] h-[400px]"
-        />
+        ></div>
     </div>
 </div>
 

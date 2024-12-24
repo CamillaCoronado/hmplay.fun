@@ -25,5 +25,5 @@
     <div 
         class="fixed inset-0 bg-white"
         transition:fade={{ duration: 500 }}
-    />
+    ></div>
 {/if}

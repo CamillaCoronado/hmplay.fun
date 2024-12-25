@@ -48,6 +48,7 @@
     
     // Delay the transition message
     setTimeout(() => {
+       isComplete = false;
         isTransitioning = true;
         setTimeout(() => {
             goto('/stickers');
@@ -289,11 +290,11 @@ ctx.fillText('FLAP TO FLY [Space] or [Click]', canvas.width / 2, canvas.height /
 {/if}
 {#if isTransitioning}
     <div 
-        class="fixed inset-0 bg-white z-[2000]"
+        class="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-50"
         transition:fade={{ duration: 500 }}
     >
         <div class="absolute inset-0 flex items-center justify-center">
-            <div class="text-3xl text-black">One second...</div>
+            <div class="text-3xl text-white">One second...</div>
         </div>
     </div>
 {/if}

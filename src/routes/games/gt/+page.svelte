@@ -38,7 +38,7 @@
     }
 });
 
-export function onComplete(score: number) {
+function onComplete(score: number) {
     const params = new URLSearchParams(window.location.search);
     const GAME_INDEX = 1;  // index for the game you're working with, in this case "7"
     
@@ -46,13 +46,15 @@ export function onComplete(score: number) {
     
     isComplete = true;
 
-    // Delay the transition message
+    // show score for 1.5 seconds before starting transition
     setTimeout(() => {
+        isComplete = false; // hide score before starting transition
         isTransitioning = true;
+        // wait 1.3 seconds for fade transition before redirecting
         setTimeout(() => {
-            goto('/stickers');  // Transition to the next page
-        }, 1300);  // Transition after 1.3 seconds
-    }, 1500);  // Show score for 1.5 seconds before transition
+            goto('/stickers');
+        }, 1300);
+    }, 1500);
 }
   
     $: {
@@ -114,17 +116,6 @@ export function onComplete(score: number) {
   
     function addIce() {
       iceAdded = true;
-    }
-  
-    function reset() {
-      gin = 0;
-      tonic = 0;
-      score = 0;
-      isComplete = false;
-      lastAdded = null;
-      limeInGlass = false;
-      iceAdded = false;
-      liquidType = 'mixed';
     }
   
     // Pre-generate sparkle data to keep consistent between renders
@@ -268,11 +259,11 @@ export function onComplete(score: number) {
   
   {#if isTransitioning}
     <div 
-      class="fixed inset-0 bg-white z-[2000]"
+      class="fixed inset-0 z-[2000]"
       transition:fade={{ duration: 500 }}
     >
-      <div class="absolute inset-0 flex items-center justify-center">
-        <div class="text-3xl text-black">One second...</div>
+      <div class="absolute inset-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center">
+        <div class="text-3xl text-white">One second...</div>
       </div>
     </div>
   {/if}

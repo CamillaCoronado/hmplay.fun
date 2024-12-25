@@ -155,7 +155,7 @@
     transition:fade={{ duration: 1000 }}
     >
         <div class="absolute inset-0 w-full h-full flex flex-col items-center justify-center">
-            <div class="text-black bg-white p-5 text-2xl mb-4 block">
+            <div class="text-black bg-amber-300 p-5 text-2xl mb-4 block">
                 {instruction}
                 {#if countdown > 0}
                     <span class="ml-2">{countdown}</span>

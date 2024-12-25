@@ -12,17 +12,17 @@ interface GameState {
 }
 
 const RANK_THRESHOLDS = {
-    MASTER: 5000,
-    EXPERT: 3000,
-    ADVANCED: 1500
+    ADVANCED: 200,
+    EXPERT: 500,
+    MASTER: 800
 } as const;
 
 function createGameManager() {
     function getInitialState(): GameState {
         const defaultState = {
             totalScore: 0,
-            gameScores: Array(5).fill(0),
-            gameResults: Array(5).fill('pending'),
+            gameScores: Array(6).fill(0),
+            gameResults: Array(6).fill('pending'),
             isGameSeriesComplete: false,
             strikes: 0,
             hasShownLeaderboard: false
@@ -41,12 +41,12 @@ function createGameManager() {
             // Ensure arrays are the correct length
             const gameScores = Array.isArray(parsed.gameScores) ? 
                 [...parsed.gameScores].slice(0, 5) : Array(5).fill(0);
-            if (gameScores.length < 5) {
-                gameScores.push(...Array(5 - gameScores.length).fill(0));
+            if (gameScores.length < 6) {
+                gameScores.push(...Array(6 - gameScores.length).fill(0));
             }
             
             const gameResults = Array.isArray(parsed.gameResults) ?
-                [...parsed.gameResults].slice(0, 5) : Array(5).fill('pending');
+                [...parsed.gameResults].slice(0, 5) : Array(6).fill('pending');
             if (gameResults.length < 5) {
                 gameResults.push(...Array(5 - gameResults.length).fill('pending'));
             }
@@ -68,7 +68,6 @@ function createGameManager() {
 
     if (typeof window !== 'undefined') {
         subscribe(state => {
-            console.log('Saving state to localStorage:', state);
             localStorage.setItem('gameState', JSON.stringify(state));
         });
     }

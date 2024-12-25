@@ -17,6 +17,7 @@
         { label: 'church', id: '1' },
         { label: 'gt', id: '2' },
         { label: 'bird', id: '3' },
+        // { label: 'nina', id: '4'},
         { label: 'bridge', id: '4' },
         { label: 'cake', id: '5' }
     ];
@@ -44,7 +45,6 @@
         if (gameIndex === -1) return;
 
         if (game.label === 'cake' && winCount < games.length - 1) {
-            console.log('Cake locked - need more wins');
             return;
         }
 
@@ -62,13 +62,13 @@
 
 </script>
 <div class="min-h-screen bg-amber-50 p-4 md:p-4">
-    <div class= "block mb-[30px]">
+    <button on:click={() => goto("/secret")} class="block mb-[30px]">
         <img 
             src="/logo.png" 
             alt="Harvey's Corner" 
             class="rounded-lg absolute md-relative text-center inline-block h-[100px] object-contain"
         />
-    </div>
+    </button>
     <div class="max-w-3xl mx-auto">
 {#if hasShownLeaderboard}
     <div class="text-right">
@@ -108,7 +108,7 @@
                 
                 <button 
                     on:click={() => handleGameSelect(game)}
-                    class="aspect-square relative cursor-pointer {game.label === 'cake' && cakeIsLocked ? 'opacity-50' : ''}"
+                    class="aspect-square relative cursor-pointer transition-all duration-200 ease-in-out transform hover:scale-105 active:scale-95 {game.label === 'cake' && cakeIsLocked ? 'opacity-50' : ''}"
                     disabled={game.label === 'cake' && cakeIsLocked}
                     aria-label={isWon ? `Replay ${game.label} game` : `Play ${game.label} game`}
                 >

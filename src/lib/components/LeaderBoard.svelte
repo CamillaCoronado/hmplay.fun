@@ -2,6 +2,9 @@
     import { onMount } from 'svelte';
     import { addDoc, collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
     import { db } from '$lib/firebase';
+    import ArcadeNameEntry from './ArcadeNameEntry.svelte';
+
+    const PENDING_KEY = 'pendingScore';
 
     interface LeaderboardEntry {
         name: string;
@@ -11,13 +14,21 @@
     }
     
     let leaderboard: LeaderboardEntry[] = [];
-    let playerName = '';
     let newScore: number | null = null;
+    let saving = false;
     
 
     export let isOpen: boolean = true; // controls whether the modal is visible
 
     function closeModal() {
+        // don't let a stray click or Escape throw away an unsaved score
+        if (newScore !== null) return;
+        isOpen = false;
+    }
+
+    function skipEntry() {
+        newScore = null;
+        localStorage.removeItem(PENDING_KEY);
         isOpen = false;
     }
 
@@ -35,11 +46,12 @@
         }
     }
 
-    async function addScore() {
-    if (!playerName || newScore === null) return;
+    async function addScore(playerName: string) {
+    if (!playerName || newScore === null || saving) return;
+    saving = true;
 
     const newEntry = {
-        name: playerName.toUpperCase(),
+        name: playerName,
         score: newScore,
         date: new Date(),
         rank: calculateRank(newScore)
@@ -62,9 +74,12 @@
         });
 
         newScore = null;
-        playerName = '';
+        localStorage.removeItem(PENDING_KEY);
     } catch (error) {
         console.error('Error saving score:', error);
+        alert('could not save your score, try again');
+    } finally {
+        saving = false;
     }
 }
 
@@ -96,6 +111,13 @@
     onMount(() => {
         loadLeaderboard();
 
+        // a score that was never saved (page closed / reloaded) gets another chance
+        const pending = localStorage.getItem(PENDING_KEY);
+        if (pending !== null && newScore === null) {
+            newScore = Number(pending);
+            isOpen = true;
+        }
+
         const handleKeydown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 closeModal();
@@ -110,6 +132,7 @@
 
     export function setNewScore(score: number) {
         newScore = score;
+        localStorage.setItem(PENDING_KEY, String(score));
     }
 </script>
 
@@ -174,23 +197,20 @@
             target?.click();
           }}
         aria-label="modal-stop" class="modal-content" on:click|stopPropagation>
-            <button class="close-button" on:click={closeModal}>&times;</button>
+            {#if newScore === null}
+                <button class="close-button" on:click={closeModal}>&times;</button>
+            {/if}
             <h1 class="text-3xl font-bold mb-6 text-center">LEADERBOARD</h1>
 
             {#if newScore !== null}
                 <div class="mb-4">
-                    <input 
-                        bind:value={playerName}
-                        maxlength="3"
-                        placeholder="YOUR NAME (3 LETTERS)"
-                        class="w-full p-2 border uppercase text-center"
-                    />
-                    <button 
-                        on:click={addScore}
-                        disabled={!playerName}
-                        class="w-full mt-2 p-2 bg-amber-300 text-black disabled:bg-gray-300"
+                    <ArcadeNameEntry score={newScore} {saving} on:submit={(e) => addScore(e.detail)} />
+                    <button
+                        type="button"
+                        on:click|stopPropagation={skipEntry}
+                        class="mt-2 w-full text-xs text-gray-400 underline"
                     >
-                        SAVE SCORE
+                        skip, don't save my score
                     </button>
                 </div>
             {/if}
